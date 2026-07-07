@@ -1,0 +1,32 @@
+name: Run Bot
+
+on:
+  schedule:
+    - cron: "0 */5 * * *"  # tiap 5 jam
+  workflow_dispatch:        # bisa manual juga
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run bot
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+        run: |
+          while true; do
+            python bot.py &
+            PID=$!
+            sleep 18000   # jalan 5 jam
+            kill $PID 2>/dev/null
+          done
